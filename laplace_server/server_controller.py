@@ -63,7 +63,3 @@ class ServerController(QObject):
         '''Emits an 'actuators' dictionary with available actuators'''
         self.set_diagnostics_dict_received.emit(diagnostics)
 
-
-    def on_new_actuator_pos_received(self, actuators: dict)-> None:
-        '''Emits an 'actuators' dictionary with available actuators'''
-        self.actuators_pos_update_received.emit(actuators)

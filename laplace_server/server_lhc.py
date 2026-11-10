@@ -25,7 +25,7 @@ from .get_ip import get_ip
 from .protocol import (
     CMD_INFO, CMD_PING, CMD_GET, CMD_SCAN,
     CMD_SET, CMD_SAVE, CMD_OPT, CMD_STOP, 
-    CMD_SET_ACT, CMD_UPDATE_ACTUATORS_POS,
+    CMD_SET_ACT, 
     CMD_SET_DIAG,
     make_error, make_stop,
     AVAILABLE_DEVICES,
@@ -150,7 +150,7 @@ class ServerLHC(threading.Thread):
         self.capabilities = [
             CMD_INFO, CMD_PING, CMD_GET, 
             CMD_SET, CMD_SAVE, CMD_STOP, CMD_OPT, CMD_SCAN, 
-            CMD_SET_ACT, CMD_UPDATE_ACTUATORS_POS, CMD_SET_DIAG
+            CMD_SET_ACT, CMD_SET_DIAG
         ]
         self._handlers = {
             CMD_INFO: handlers.handle_info,
@@ -162,7 +162,6 @@ class ServerLHC(threading.Thread):
             CMD_SCAN: handlers.handle_scan,
             CMD_STOP: handlers.handle_stop,
             CMD_SET_ACT: handlers.handle_set_actuators,
-            CMD_UPDATE_ACTUATORS_POS: handlers.handle_update_actuator_positions,
             CMD_SET_DIAG: handlers.handle_set_diagnostics
         }
 
@@ -175,7 +174,7 @@ class ServerLHC(threading.Thread):
         self.on_scan = None
         self.on_set_actuators = None
         self.on_set_diagnostics = None
-        self.on_update_actuator_positions = None
+
 
 
     ### helpers

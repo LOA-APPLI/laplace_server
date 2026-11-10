@@ -21,7 +21,7 @@ CMD_STOP = "STOP"
 CMD_OPT = "OPT"
 CMD_SET_ACT = "SET ACT"
 CMD_SET_DIAG = "SET DIAG"
-CMD_UPDATE_ACTUATORS_POS = "UPDATE ACT POS"
+#CMD_UPDATE_ACTUATORS_POS = "UPDATE ACT POS"
 CMD_SCAN = "SCAN"
 CMD_TOGGLE_SAVING = "TOGGLE SAVING"
 
@@ -303,21 +303,3 @@ def make_set_diagnostics_reply(sender: str, target: str) -> dict:
         msg="Diagnostics set on scanners"
     )
 
-def make_scan_act_position_update(sender: str, 
-                                  target: str, 
-                                  data: dict) -> dict:
-    return make_message(
-        cmd=CMD_UPDATE_ACTUATORS_POS,
-        sender=sender,
-        target=target,
-        payload={"actuators": data},
-        msg="Updating current actuators positions"
-    )
-
-def make_scan_act_position_reply(sender: str, target: str) -> dict:
-    return make_message(
-        cmd=CMD_UPDATE_ACTUATORS_POS,
-        sender=sender,
-        target=target,
-        msg="Current actuators positions set on scanners"
-    )
