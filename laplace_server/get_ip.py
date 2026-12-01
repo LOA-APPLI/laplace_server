@@ -3,9 +3,10 @@
 import socket as sock  # Rename to avoid conflict with ZMQ
 import logging
 
-from .protocol import LOGGER_NAME
+from laplace_server.protocol import LOGGER_NAME
 
 log = logging.getLogger(LOGGER_NAME)
+
 
 
 def get_ip(name: str) -> str:

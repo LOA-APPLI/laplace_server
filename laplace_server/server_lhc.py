@@ -17,6 +17,7 @@ import socket as sock  # rename to avoid conflict with zmq socket
 import threading
 import time
 from typing import Callable
+from urllib.parse import urlsplit
 
 import zmq
 
@@ -145,7 +146,16 @@ class ServerLHC(threading.Thread):
         self.socket = self.context.socket(zmq.REP)
         self.socket.bind(self._address)
 
-        self._server_ip = get_ip(name=self.name)  # get the server IP
+        #self._server_ip = get_ip(name=self.name)  # get the server IP
+
+        parts = urlsplit(address)
+
+        host = parts.hostname
+        port = parts.port
+
+        log.info(f'Host: {host}')  
+        log.info(f'Port: {port}')  
+        self._server_ip = host
 
         self.capabilities = [
             CMD_INFO, CMD_PING, CMD_GET, 
