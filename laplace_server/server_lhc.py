@@ -185,12 +185,10 @@ class ServerLHC(threading.Thread):
         self.on_set_actuators = None
         self.on_set_diagnostics = None
 
-
-
     ### helpers
     def set_data(self, new_data: dict) -> None:
         '''Set a new dictionary.'''
-        
+
         with self._data_lock:     # if the thread can access the data
             self._data = new_data
             log.debug(f"[Server {self.name}] Server new dictionary setted.")

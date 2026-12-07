@@ -16,10 +16,9 @@ class AdapterSelectDialog(QDialog):
 
     COL_CHECK, COL_INDEX, COL_NAME, COL_IP, COL_PREFIX = 0, 1, 2, 3, 4
 
-    def __init__(self):
+    def __init__(self, adapters: dict):
         super().__init__()
-        adapters = get_adapters()
-        prompt = f'Please choose network adapter'
+        prompt = 'Please choose network adapter'
         self.setStyleSheet(qdarkstyle.load_stylesheet(qt_api='pyqt6'))
         self.setWindowTitle("Select Network Adapter")
         self.selected_adapter = None
@@ -33,16 +32,12 @@ class AdapterSelectDialog(QDialog):
         self.table = QTableWidget(len(adapters), 5, self)
         self.table.setHorizontalHeaderLabels(["Select", "#", "Adapter", "IPv4 Address", "Prefix"])
         self.table.verticalHeader().setVisible(False)
-        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-
-
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
         self.table.setColumnWidth(self.COL_CHECK, 70)   # checkbox
         self.table.setColumnWidth(self.COL_INDEX, 50)   # row number
         self.table.setColumnWidth(self.COL_NAME, 150)   # adapter name
         self.table.setColumnWidth(self.COL_IP, 140)     # IPv4 address
         self.table.setColumnWidth(self.COL_PREFIX, 60)
-
 
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self.table.setSelectionMode(QTableWidget.SelectionMode.NoSelection)
@@ -61,7 +56,6 @@ class AdapterSelectDialog(QDialog):
             self.table.setItem(row, self.COL_IP, QTableWidgetItem(info.get("IPv4", "")))
             self.table.setItem(row, self.COL_PREFIX, QTableWidgetItem(str(info.get("prefix", ""))))
 
-
         layout.addWidget(self.table)
 
         # OK button — disabled until exactly one checkbox is checked
@@ -78,7 +72,6 @@ class AdapterSelectDialog(QDialog):
         # Enforce exclusivity + OK enablement
         self.table.itemChanged.connect(self._on_item_changed)
 
-        # In __init__, after building the layout:
         self.setFixedSize(498, 201)   # fixed width x height in pixels
 
     def _on_item_changed(self, item: QTableWidgetItem):
@@ -110,25 +103,41 @@ class AdapterSelectDialog(QDialog):
         # Store the chosen adapter name before closing
         for row in range(self.table.rowCount()):
             if self.table.item(row, self.COL_CHECK).checkState() == Qt.CheckState.Checked:
-                self.selected_adapter = {'name' : self.table.item(row, self.COL_NAME).text(), 'address': self.table.item(row, self.COL_IP).text()}
+                self.selected_adapter = {
+                    'name': self.table.item(row, self.COL_NAME).text(),
+                    'address': self.table.item(row, self.COL_IP).text(),
+                }
                 break
         super().accept()
 
     def closeEvent(self, event: QCloseEvent):
         # Treat clicking ✕ as choosing first adapter on the list
-        self.selected_adapter = {'name' : self.table.item(0, self.COL_NAME).text(), 'address': self.table.item(0, self.COL_IP).text()}
+        self.selected_adapter = {
+            'name': self.table.item(0, self.COL_NAME).text(),
+            'address': self.table.item(0, self.COL_IP).text(),
+        }
         self.setResult(QDialog.DialogCode.Rejected)
-        event.accept()   
-
+        event.accept()
 
     @staticmethod
     def get_adapter():
-        """Convenience method: opens the dialog and returns the chosen
-        adapter name, or None if the dialog was cancelled."""
-        dlg = AdapterSelectDialog()
+        """Return the chosen adapter as {'name': ..., 'address': ...}.
+
+        If only one adapter is available, it is returned immediately
+        without showing the dialog. Returns None if no adapters exist.
+        """
+        adapters = get_adapters()
+
+        if not adapters:
+            return None
+
+        if len(adapters) == 1:
+            name, info = next(iter(adapters.items()))
+            return {'name': name, 'address': info.get("IPv4", "")}
+
+        dlg = AdapterSelectDialog(adapters)
         dlg.exec()
         return dlg.selected_adapter
-
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
